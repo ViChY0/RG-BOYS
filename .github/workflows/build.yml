@@ -1,0 +1,35 @@
+name: Compilar RG BOYS
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Configurar
+        run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+      - name: Compilar
+        run: cmake --build build --config Release --parallel 4
+      - name: Empaquetar macOS
+        if: runner.os == 'macOS'
+        run: ditto -c -k --keepParent "build/RGBoys_artefacts/Release/VST3/RG BOYS.vst3" RG-BOYS-macOS.zip
+      - name: Subir Windows
+        if: runner.os == 'Windows'
+        uses: actions/upload-artifact@v4
+        with:
+          name: RG-BOYS-Windows
+          path: build/RGBoys_artefacts/Release/VST3
+          if-no-files-found: error
+      - name: Subir macOS
+        if: runner.os == 'macOS'
+        uses: actions/upload-artifact@v4
+        with:
+          name: RG-BOYS-macOS
+          path: RG-BOYS-macOS.zip
+          if-no-files-found: error
